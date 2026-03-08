@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     # Required
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
 
     # Optional
     MONGO_CONNECTION_STRING: str = os.getenv("MONGO_CONNECTION_STRING", "")
