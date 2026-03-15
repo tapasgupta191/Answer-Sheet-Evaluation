@@ -1,18 +1,29 @@
 from contextlib import asynccontextmanager
-from typing import Optional
-from fastapi import FastAPI
-from pydantic import BaseModel
+from enum import Enum
 
-from src.agent.agent_factory import create_agent
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from src.agents.questions_processor.agent_factory import create_agent as create_questions_processor_agent
 from src import Settings, logger
 from src.db.mongo_client import Database
 from src.utils.cache import clear_all_cache
 
 
+# Agent type enum (use in POST /invoke)
+class AgentType(str, Enum):
+    """Which agent to invoke."""
+
+    QUESTIONS_PROCESSOR = "questions_processor"
+    EVALUATOR = "evaluator"
+
+
 # Request/Response Models
 class AgentRequest(BaseModel):
+    agent_type: AgentType = Field(..., description="Which agent to invoke: questions_processor or evaluator")
     user_prompt: str
-    session_id: Optional[str] = None
+    user_id: str = Field(..., min_length=1, description="Required; stored on session and used by the agent")
+    session_id: str = Field(..., min_length=1, description="Required; conversation continuity")
 
 
 class AgentResponse(BaseModel):
@@ -64,6 +75,8 @@ app = FastAPI(title="Agent API", lifespan=lifespan)
 
 
 # Endpoints
+
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint."""
@@ -73,15 +86,26 @@ async def health_check():
 @app.post("/invoke", response_model=AgentResponse)
 async def invoke_agent(req: AgentRequest):
     """
-    Invokes the deep agent and returns structured response.
-
-    Args:
-        req: AgentRequest with user_prompt and optional session_id
-
-    Returns:
-        AgentResponse with result and metadata
+    Invoke an agent by type. agent_type selects which agent runs; inputs are the same for all.
     """
-    response = await create_agent(req.user_prompt, req.session_id)
+    if not (req.user_prompt or "").strip():
+        return AgentResponse(
+            result={"error": "user_prompt is required"},
+            metadata={"agent_type": req.agent_type.value},
+        )
+    if req.agent_type == AgentType.EVALUATOR:
+        return AgentResponse(
+            result={"error": "Evaluator agent not implemented yet"},
+            metadata={"agent_type": req.agent_type.value},
+        )
+    # AgentType.QUESTIONS_PROCESSOR
+    response = await create_questions_processor_agent(
+        req.user_prompt.strip(),
+        session_id=req.session_id,
+        user_id=req.user_id,
+    )
+    if response.get("metadata"):
+        response["metadata"]["agent_type"] = req.agent_type.value
     return response
 
 
