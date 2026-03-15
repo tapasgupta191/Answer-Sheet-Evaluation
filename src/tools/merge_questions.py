@@ -1,9 +1,9 @@
 """
 Merge two question lists (e.g. from question paper + answer key) by question number.
-Single tool: extract from PDF(s) and merge in one call.
+Used by extract_question_metadata to merge paper and key results.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 def _normalize_qnum(qnum: Any) -> str:
@@ -91,53 +91,3 @@ def merge_questions(
             order.append(k)
 
     return [by_num[n] for n in order if n in by_num]
-
-
-def merge_questions_tool(
-    questions_from_paper: List[Dict[str, Any]],
-    questions_from_key: List[Dict[str, Any]],
-) -> Dict[str, Any]:
-    """
-    Merge question paper result and answer key result (by question number).
-    Prefer using extract_and_merge_pdfs so extract + merge happen in one tool.
-    """
-    merged = merge_questions(questions_from_paper or [], questions_from_key or [])
-    return {"questions": merged}
-
-
-# -----------------------------------------------------------------------------
-# Single tool: extract from 1 or 2 PDFs and merge
-# -----------------------------------------------------------------------------
-
-
-async def extract_and_merge_pdfs(
-    question_paper_url: str,
-    answer_key_url: Optional[str] = None,
-) -> Dict[str, Any]:
-    """
-    Single tool: extract questions from PDF(s) and merge when two are given.
-
-    - One URL: extracts that PDF (question paper or answer key), returns its questions.
-    - Two URLs: extracts question paper PDF, then answer key PDF, merges by question number
-      (answer key answers preferred), returns merged questions.
-
-    Args:
-        question_paper_url: URL or path to question paper PDF (or only PDF if single).
-        answer_key_url: Optional URL or path to answer key PDF.
-
-    Returns:
-        {"questions": [...]}. On partial failure, may include "error" key; questions
-        may be from the successful extract only.
-    """
-    from src.tools.gemini_ocr import process_questions_pdf
-
-    paper_result = await process_questions_pdf(question_paper_url)
-    paper_questions = paper_result.get("questions") or []
-
-    if not answer_key_url:
-        return {"questions": paper_questions}
-
-    key_result = await process_questions_pdf(answer_key_url)
-    key_questions = key_result.get("questions") or []
-    merged = merge_questions(paper_questions, key_questions)
-    return {"questions": merged}

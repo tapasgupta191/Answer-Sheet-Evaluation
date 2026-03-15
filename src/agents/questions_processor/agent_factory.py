@@ -8,11 +8,9 @@ from langchain_openai import ChatOpenAI
 from src import Settings
 from src.utils.session import get_or_create_session, save_execution, get_last_sessions
 
-from src.tools.question_metadata import (
-    extract_question_metadata,
-    validate_and_ingest_questions,
-    get_question_paper_record,
-)
+from src.tools.extract_question_metadata import extract_question_metadata
+from src.tools.validate_and_ingest_questions import validate_and_ingest_questions
+from src.tools.get_question_paper_record import get_question_paper_record
 
 OPENAI_MODEL = "gpt-4o-mini"
 SYSTEM_PROMPT_FILE = Path(__file__).parent / "system_prompt.txt"
