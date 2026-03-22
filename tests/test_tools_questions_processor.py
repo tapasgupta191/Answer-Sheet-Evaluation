@@ -1,7 +1,7 @@
 """
 Question-processor tools: schema validation, mocked OCR paths, Mongo ingest.
 
-Default sample PDFs live under samples/sslc_subjective/ in the repo.
+Default sample PDFs live under tests/fixtures/sslc_subjective/.
 Override with SUBJECTIVE_SAMPLE_QUESTION_PAPER / SUBJECTIVE_SAMPLE_ANSWER_KEY if needed.
 Tests use mocked OCR unless you run extraction without mocks elsewhere.
 """
@@ -181,12 +181,11 @@ def test_extract_question_metadata_merges_paper_and_key_mocked(tmp_path):
 
 def test_repo_sslc_sample_pdfs_with_mocked_ocr():
     """
-    Uses PDFs shipped under samples/sslc_subjective/ (copied from Documents subjective samples).
+    Uses PDFs under tests/fixtures/sslc_subjective/.
     Override with SUBJECTIVE_SAMPLE_QUESTION_PAPER / SUBJECTIVE_SAMPLE_ANSWER_KEY if needed.
     OCR is mocked (no live Gemini).
     """
-    repo_root = Path(__file__).resolve().parent.parent
-    samples_dir = repo_root / "samples" / "sslc_subjective"
+    samples_dir = Path(__file__).resolve().parent / "fixtures" / "sslc_subjective"
     qp = (os.environ.get("SUBJECTIVE_SAMPLE_QUESTION_PAPER") or "").strip()
     ak = (os.environ.get("SUBJECTIVE_SAMPLE_ANSWER_KEY") or "").strip()
     if not qp:
@@ -194,7 +193,7 @@ def test_repo_sslc_sample_pdfs_with_mocked_ocr():
     if not ak:
         ak = str(samples_dir / "SSLC2025_2026_QP - 81E_MA_1.pdf")
     if not Path(qp).is_file() or not Path(ak).is_file():
-        pytest.skip("Sample PDFs missing under samples/sslc_subjective or invalid env paths.")
+        pytest.skip("Sample PDFs missing under tests/fixtures/sslc_subjective or invalid env paths.")
     assert qp.lower().endswith(".pdf")
     assert ak.lower().endswith(".pdf")
 

@@ -122,7 +122,7 @@ py -3 -m pip install -e .
 py -3 -m pip install pytest httpx pytest-mock
 ```
 
-Sample exam PDFs for local checks live under **`samples/sslc_subjective/`** (see `tests/test_tools_questions_processor.py`).
+Sample exam PDFs for local checks live under **`tests/fixtures/sslc_subjective/`** (see `tests/test_tools_questions_processor.py`).
 
 ---
 
