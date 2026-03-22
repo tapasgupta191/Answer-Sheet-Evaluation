@@ -59,3 +59,9 @@ ignore_missing_imports = true
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.pytest.ini_options]
+markers = [
+    "questions_processor: tests for the questions processing agent and its tools",
+    "evaluator: tests for the evaluation agent and its tools",
+]

@@ -23,22 +23,6 @@ class TestHealth:
 
 class TestInvoke:
     @pytest.fixture
-    def mock_questions_agent(self):
-        with patch(
-            "main.create_questions_processor_agent",
-            new_callable=AsyncMock,
-        ) as m:
-            m.return_value = {
-                "result": {
-                    "response": "ok",
-                    "record_id": "qp-1",
-                    "suggestions": [],
-                },
-                "metadata": {"session_id": "s1"},
-            }
-            yield m
-
-    @pytest.fixture
     def mock_evaluator_agent(self):
         with patch(
             "main.create_evaluator_agent",
@@ -54,6 +38,23 @@ class TestInvoke:
             }
             yield m
 
+    @pytest.fixture
+    def mock_questions_agent(self):
+        with patch(
+            "main.create_questions_processor_agent",
+            new_callable=AsyncMock,
+        ) as m:
+            m.return_value = {
+                "result": {
+                    "response": "ok",
+                    "record_id": "qp-1",
+                    "suggestions": [],
+                },
+                "metadata": {"session_id": "s1"},
+            }
+            yield m
+
+    @pytest.mark.questions_processor
     def test_invoke_questions_processor(self, mock_questions_agent):
         response = client.post(
             "/invoke",
@@ -70,6 +71,7 @@ class TestInvoke:
         assert body["metadata"]["agent_type"] == "questions_processor"
         mock_questions_agent.assert_awaited_once()
 
+    @pytest.mark.evaluator
     def test_invoke_evaluator(self, mock_evaluator_agent):
         response = client.post(
             "/invoke",
@@ -86,6 +88,7 @@ class TestInvoke:
         assert body["metadata"]["agent_type"] == "evaluator"
         mock_evaluator_agent.assert_awaited_once()
 
+    @pytest.mark.questions_processor
     def test_invoke_empty_prompt(self):
         response = client.post(
             "/invoke",
