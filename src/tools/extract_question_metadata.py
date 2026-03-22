@@ -137,8 +137,9 @@ def extract_question_metadata(
     Extract and merge question metadata from question paper and/or answer key PDFs.
     Process answer key first; if it has complete information, question paper may be skipped.
     """
-    import asyncio
-    return asyncio.run(
+    from src.utils.run_coroutine_sync import run_coroutine_sync
+
+    return run_coroutine_sync(
         extract_question_metadata_impl(
             question_paper_pdf=question_paper_pdf,
             answer_key_pdf=answer_key_pdf,

@@ -47,5 +47,6 @@ def get_question_paper_record(record_id: str) -> Dict[str, Any]:
     Get question paper record by record_id. Use for follow-up requests when you need
     the current stored data as context (e.g. user asks to change an answer or add rubric).
     """
-    import asyncio
-    return asyncio.run(get_question_paper_record_impl(record_id))
+    from src.utils.run_coroutine_sync import run_coroutine_sync
+
+    return run_coroutine_sync(get_question_paper_record_impl(record_id))

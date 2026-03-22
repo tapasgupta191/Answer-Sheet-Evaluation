@@ -85,5 +85,6 @@ def validate_and_ingest_questions(structured_question_metadata: Dict[str, Any]) 
     """
     Validate the question schema and store it in the database (questions_metadata collection).
     """
-    import asyncio
-    return asyncio.run(validate_and_ingest_questions_impl(structured_question_metadata))
+    from src.utils.run_coroutine_sync import run_coroutine_sync
+
+    return run_coroutine_sync(validate_and_ingest_questions_impl(structured_question_metadata))

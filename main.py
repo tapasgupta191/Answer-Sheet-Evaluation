@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from src.agents.questions_processor.agent_factory import create_agent as create_questions_processor_agent
+from src.agents.evaluator.agent_factory import create_agent as create_evaluator_agent
 from src import Settings, logger
 from src.db.mongo_client import Database
 from src.utils.cache import clear_all_cache
@@ -94,16 +95,17 @@ async def invoke_agent(req: AgentRequest):
             metadata={"agent_type": req.agent_type.value},
         )
     if req.agent_type == AgentType.EVALUATOR:
-        return AgentResponse(
-            result={"error": "Evaluator agent not implemented yet"},
-            metadata={"agent_type": req.agent_type.value},
+        response = await create_evaluator_agent(
+            req.user_prompt.strip(),
+            session_id=req.session_id,
+            user_id=req.user_id,
         )
-    # AgentType.QUESTIONS_PROCESSOR
-    response = await create_questions_processor_agent(
-        req.user_prompt.strip(),
-        session_id=req.session_id,
-        user_id=req.user_id,
-    )
+    else:
+        response = await create_questions_processor_agent(
+            req.user_prompt.strip(),
+            session_id=req.session_id,
+            user_id=req.user_id,
+        )
     if response.get("metadata"):
         response["metadata"]["agent_type"] = req.agent_type.value
     return response

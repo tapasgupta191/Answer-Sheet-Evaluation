@@ -79,6 +79,33 @@ def _parse_agent_json(content_str: str) -> Dict[str, Any]:
     return {"response": text, "record_id": "", "suggestions": []}
 
 
+def _tool_call_name(tool_call: Any) -> str:
+    if isinstance(tool_call, dict):
+        return str(tool_call.get("name") or "")
+    return str(getattr(tool_call, "name", "") or "")
+
+
+def _tool_call_args(tool_call: Any) -> Dict[str, Any]:
+    if isinstance(tool_call, dict):
+        args = tool_call.get("args")
+        return args if isinstance(args, dict) else {}
+    args = getattr(tool_call, "args", None)
+    return args if isinstance(args, dict) else {}
+
+
+def _tool_result_payload(raw: Any) -> Any:
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        try:
+            return json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            return None
+    if isinstance(raw, dict):
+        return raw
+    return None
+
+
 def _format_last_sessions(sessions: List[Dict]) -> str:
     """Format last N sessions for agent context (includes user_id when present)."""
     if not sessions:
@@ -175,18 +202,18 @@ async def create_agent(
         if hasattr(msg, "tool_calls") and msg.tool_calls:
             for tool_call in msg.tool_calls:
                 tools_called.append(
-                    {"name": tool_call.get("name", "unknown"), "args": tool_call.get("args", {})}
+                    {"name": _tool_call_name(tool_call) or "unknown", "args": _tool_call_args(tool_call)}
                 )
-        # Tool result message: has .name (tool name) and .content (tool return value)
         name = getattr(msg, "name", None)
         if name == "validate_and_ingest_questions":
-            raw = getattr(msg, "content", None) or ""
-            try:
-                tool_result = json.loads(raw) if isinstance(raw, str) else raw
-                if isinstance(tool_result, dict) and tool_result.get("success") and tool_result.get("questionPaperRecordId"):
-                    question_paper_record_id = tool_result["questionPaperRecordId"]
-            except (json.JSONDecodeError, TypeError):
-                pass
+            raw = getattr(msg, "content", None)
+            tool_result = _tool_result_payload(raw)
+            if (
+                isinstance(tool_result, dict)
+                and tool_result.get("success")
+                and tool_result.get("questionPaperRecordId")
+            ):
+                question_paper_record_id = str(tool_result["questionPaperRecordId"])
 
     # Parse JSON content (agent's final output); allow JSON wrapped in markdown or extra text
     content_dict: Dict[str, Any] = _parse_agent_json(content_str)
