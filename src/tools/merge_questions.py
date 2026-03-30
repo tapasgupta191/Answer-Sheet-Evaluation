@@ -75,7 +75,8 @@ def merge_questions(
             by_num[num] = q_copy
 
     # Preserve order: paper order first, then key-only in key order
-    order = []
+
+    order: list = []
     for q in questions_from_paper:
         if isinstance(q, dict):
             num = _normalize_qnum(q.get("questionNumber")) or f"_paper_{len(order)}"

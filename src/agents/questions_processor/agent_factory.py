@@ -164,6 +164,10 @@ async def create_agent(
         temperature=0.1,
     )
 
+    #  checking for the docstring
+
+    # for t in tools:
+    #     print("TOOL:", t.__name__, "has_docstring:", bool((t.__doc__ or "").strip()))
     # Create deep agent
     agent = create_deep_agent(system_prompt=system_prompt, tools=tools, model=llm)
 
@@ -202,7 +206,10 @@ async def create_agent(
         if hasattr(msg, "tool_calls") and msg.tool_calls:
             for tool_call in msg.tool_calls:
                 tools_called.append(
-                    {"name": _tool_call_name(tool_call) or "unknown", "args": _tool_call_args(tool_call)}
+                    {
+                        "name": _tool_call_name(tool_call) or "unknown",
+                        "args": _tool_call_args(tool_call),
+                    }
                 )
         name = getattr(msg, "name", None)
         if name == "validate_and_ingest_questions":

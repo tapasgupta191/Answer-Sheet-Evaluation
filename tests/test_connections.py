@@ -2,6 +2,8 @@ import os
 import pytest
 from dotenv import load_dotenv
 
+from src.utils.run_coroutine_sync import run_coroutine_sync
+
 # Load environment variables
 load_dotenv()
 
@@ -51,4 +53,4 @@ def test_mongodb_connection():
     assert int(result["ok"]) == 1, "MongoDB ping failed"
 
     # Cleanup
-    Database.close_client()
+    run_coroutine_sync(Database.close_client())

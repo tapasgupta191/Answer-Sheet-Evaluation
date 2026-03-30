@@ -38,8 +38,13 @@ def test_validate_and_ingest_rejects_empty_question_number():
 
 
 def test_validate_and_ingest_success_inserts_document():
+    # mock_coll = MagicMock()
+    # mock_coll.insert_one = AsyncMock(return_value=MagicMock(inserted_id="rid"))
+    # mock_db = MagicMock()
+    # mock_db.__getitem__ = MagicMock(return_value=mock_coll)
+
     mock_coll = MagicMock()
-    mock_coll.insert_one = AsyncMock(return_value=MagicMock(inserted_id="rid"))
+    mock_coll.insert_one = MagicMock(return_value=MagicMock(inserted_id="rid"))
     mock_db = MagicMock()
     mock_db.__getitem__ = MagicMock(return_value=mock_coll)
 
@@ -87,16 +92,26 @@ def test_validate_and_ingest_success_inserts_document():
         ],
     }
 
-    with patch(
-        "src.tools.validate_and_ingest_questions.Database.get_async_database",
-        return_value=mock_db,
-    ):
+    # with patch(
+    #     "src.db.mongo_client.Database.get_async_database",
+    #     return_value=mock_db,
+    # ):
+    #     out = validate_and_ingest_questions(payload)
+
+    # assert out["success"] is True
+    # assert out.get("questionPaperRecordId")
+    # mock_coll.insert_one.assert_awaited_once()
+    # doc = mock_coll.insert_one.await_args.args[0]
+    # assert doc["_id"] == out["questionPaperRecordId"]
+    # assert len(doc["questions"]) == 3
+
+    with patch("src.db.mongo_client.Database.get_database", return_value=mock_db):
         out = validate_and_ingest_questions(payload)
 
     assert out["success"] is True
     assert out.get("questionPaperRecordId")
-    mock_coll.insert_one.assert_awaited_once()
-    doc = mock_coll.insert_one.await_args.args[0]
+    mock_coll.insert_one.assert_called_once()
+    doc = mock_coll.insert_one.call_args.args[0]
     assert doc["_id"] == out["questionPaperRecordId"]
     assert len(doc["questions"]) == 3
 
@@ -193,7 +208,9 @@ def test_repo_sslc_sample_pdfs_with_mocked_ocr():
     if not ak:
         ak = str(samples_dir / "SSLC2025_2026_QP - 81E_MA_1.pdf")
     if not Path(qp).is_file() or not Path(ak).is_file():
-        pytest.skip("Sample PDFs missing under tests/fixtures/sslc_subjective or invalid env paths.")
+        pytest.skip(
+            "Sample PDFs missing under tests/fixtures/sslc_subjective or invalid env paths."
+        )
     assert qp.lower().endswith(".pdf")
     assert ak.lower().endswith(".pdf")
 
