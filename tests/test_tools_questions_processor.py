@@ -38,11 +38,6 @@ def test_validate_and_ingest_rejects_empty_question_number():
 
 
 def test_validate_and_ingest_success_inserts_document():
-    # mock_coll = MagicMock()
-    # mock_coll.insert_one = AsyncMock(return_value=MagicMock(inserted_id="rid"))
-    # mock_db = MagicMock()
-    # mock_db.__getitem__ = MagicMock(return_value=mock_coll)
-
     mock_coll = MagicMock()
     mock_coll.insert_one = MagicMock(return_value=MagicMock(inserted_id="rid"))
     mock_db = MagicMock()
@@ -91,19 +86,6 @@ def test_validate_and_ingest_success_inserts_document():
             },
         ],
     }
-
-    # with patch(
-    #     "src.db.mongo_client.Database.get_async_database",
-    #     return_value=mock_db,
-    # ):
-    #     out = validate_and_ingest_questions(payload)
-
-    # assert out["success"] is True
-    # assert out.get("questionPaperRecordId")
-    # mock_coll.insert_one.assert_awaited_once()
-    # doc = mock_coll.insert_one.await_args.args[0]
-    # assert doc["_id"] == out["questionPaperRecordId"]
-    # assert len(doc["questions"]) == 3
 
     with patch("src.db.mongo_client.Database.get_database", return_value=mock_db):
         out = validate_and_ingest_questions(payload)

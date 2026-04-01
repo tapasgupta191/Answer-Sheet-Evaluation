@@ -1,8 +1,8 @@
 [tool.poetry]
-name = "agent-try1"
+name = "agent-subjective-evaluation"
 version = "0.1.0"
-description = "testing out the agent"
-authors = ["Your Name <you@example.com>"]
+description = "An AI agent that evaluates students’ subjective answers and provides scores based on defined evaluation criteria."
+authors = ["vikasbg vikasbgangadhar95@gmail.com"]
 readme = "README.md"
 packages = [{include = "src"}]
 
