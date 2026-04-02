@@ -7,8 +7,8 @@ from typing import Any, Dict, List
 from src import logger
 from src.utils.run_coroutine_sync import run_coroutine_sync
 
-AGENT_DB_NAME = "agent_db"
-QUESTIONS_METADATA_COLLECTION = "questions_metadata"
+AGENT_DB_NAME = "agentDb"
+QUESTIONS_METADATA_COLLECTION = "questionsMetadata"
 
 
 async def get_questions_and_evaluation_steps_impl(question_paper_id: str) -> Dict[str, Any]:
